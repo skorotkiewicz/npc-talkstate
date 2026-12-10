@@ -32,12 +32,15 @@ export const witnesses = [
       offer: ['Take the spare {{item}} if you’re headed down the pier. Do you want it?'],
       received: ['Here, one {{item}}. Mind the wick in this wind.'],
       unknown: ['Wind’s picking up. Say that another way, would you?', 'I can tell you about the quay, the missing key, or what I’ve got on me.'],
+      needClues: ['That’s a lead, not a certainty. Ask Ivo and Nell what they saw before I send anyone up there.'],
+      needLight: ['The loft steps are pitch-dark. Take my spare lantern before we go poking around.'],
       solved: ['The loft? Then the bell key wasn’t stolen after all. Good work, traveler. I’ll have Nell fetch it before the tide turns.'],
     },
     rules: [({ text }) => /\b(?:lantern loft|key is in the loft|key s in the loft)\b/.test(text) ? 'reportLocation' : null],
     reactions: [
-      { intent: 'reportLocation', when: ({ world }) => world.hasLantern && world.hasLoftClue, node: 'solved' },
-      { intent: 'reportLocation', node: 'clarify' },
+      { intent: 'reportLocation', when: ({ world }) => !world.hasAllClues, node: 'needClues' },
+      { intent: 'reportLocation', when: ({ world }) => !world.hasLantern, node: 'needLight' },
+      { intent: 'reportLocation', node: 'solved' },
     ],
   },
   {

@@ -105,8 +105,8 @@ function showNPC(id) {
   query('#npc-header').innerHTML = `${face(id)}<div class="npc-name"><h3>${esc(witness.name)}</h3><span>${esc(witness.role)}</span></div><span class="npc-status ${witness.color}">${dot}${esc(witness.status)}</span>`
   field.placeholder = `Say something to ${witness.name.split(' ')[0]}…`
   query('#turns').innerHTML = ''
-  paintMessages(logs[id])
   showSuggestions()
+  paintMessages(logs[id])
 }
 
 function paintMessages(entries) {
@@ -124,7 +124,7 @@ function paintMessages(entries) {
 
 function suggestions() {
   if (world[active].memory(playerId).pending?.kind === 'offer') return ['Yes, please', 'No, thanks']
-  if (active === 'mara' && bag.has('lantern') && clues.has('nell') && !solved) return ['The key is in the lantern loft', 'Tell me about the harbor']
+  if (active === 'mara' && bag.has('lantern') && clues.size === witnesses.length && !solved) return ['The key is in the lantern loft', 'Tell me about the harbor']
   if (active === 'mara' && logs.mara.some(turn => turn.token === 'inventory') && !bag.has('lantern')) return ['Can I have the lantern?', 'Ask about the bell key', 'Tell me about the harbor']
   return scenes[active].options
 }
@@ -142,7 +142,7 @@ function updateCase() {
 function send(text) {
   if (!text.trim()) { field.focus(); return }
   field.value = ''
-  const turn = world[active].talk(text, { playerId, world: { hasLantern: bag.has('lantern'), hasLoftClue: clues.has('nell') } })
+  const turn = world[active].talk(text, { playerId, world: { hasLantern: bag.has('lantern'), hasAllClues: clues.size === witnesses.length } })
   const entries = [{ type: 'player', text }, { type: 'npc', text: turn.text, token: turn.token.intent }]
   if (turn.belief?.topic === 'bell-key' && !clues.has(active)) {
     clues.set(active, turn.belief.object)
@@ -157,8 +157,8 @@ function send(text) {
     entries.push({ type: 'system', text: 'Case closed: The Missing Bell Key' })
   }
   logs[active].push(...entries)
-  paintMessages(entries)
   showSuggestions()
+  paintMessages(entries)
   updateCase()
   field.focus({ preventScroll: true })
 }
@@ -196,6 +196,7 @@ app.addEventListener('click', async event => {
     query(`[data-npc="${npc}"]`).focus({ preventScroll: true })
     notice(`Talking to ${scenes[npc].name}`)
   }
+  if (npc && matchMedia('(max-width: 830px)').matches) query('.talk').scrollIntoView({ block: 'nearest' })
   if (say) send(say)
   if (open) openModal(open)
   if (action === 'reset') { field.value = ''; reset(); notice('Scenario reset') }
