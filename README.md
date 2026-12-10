@@ -1,5 +1,8 @@
 # Talkstate
 
+[![GitHub repository](https://img.shields.io/badge/GitHub-npc--talkstate-181717?style=flat-square&logo=github&logoColor=white)](https://github.com/skorotkiewicz/npc-talkstate)
+[![npm version](https://img.shields.io/npm/v/talkstate?style=flat-square&logo=npm&logoColor=white&color=CB3837)](https://www.npmjs.com/package/talkstate)
+
 Talkstate is a model-free NPC dialogue SDK for games. Players type free-form text; the engine recognizes configured meanings and chooses an authored line based on the NPC’s beliefs, inventory, and conversation state. The same configuration, save state, and inputs produce the same result. It needs no model, API key, dataset, network connection, or runtime dependency.
 
 ## Play the demo
