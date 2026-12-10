@@ -1,0 +1,23 @@
+{
+  "name": "talkstate",
+  "version": "0.1.0",
+  "description": "Authored, deterministic NPC dialogue and state for games, without models or runtime dependencies.",
+  "type": "module",
+  "main": "./lib/index.js",
+  "types": "./lib/index.d.ts",
+  "exports": {
+    ".": { "types": "./lib/index.d.ts", "default": "./lib/index.js" }
+  },
+  "files": ["lib"],
+  "sideEffects": false,
+  "keywords": ["npc", "dialogue", "game-development", "grammar", "interactive-fiction"],
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "vite": "^8.4.0"
+  }
+}
