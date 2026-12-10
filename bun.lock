@@ -3,7 +3,7 @@
   "configVersion": 1,
   "workspaces": {
     "": {
-      "name": "npc",
+      "name": "talkstate",
       "devDependencies": {
         "prettier": "^3.6.2",
         "vite": "^8.4.0",

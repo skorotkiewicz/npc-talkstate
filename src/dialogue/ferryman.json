@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "intents": [
+    {
+      "id": "askSchedule",
+      "examples": [
+        "When does the ferry run?",
+        "What time does the last ferry leave?",
+        "When is the next crossing?",
+        "Show me the departure schedule"
+      ],
+      "patterns": ["\\bferry (?:schedule|timetable)\\b"]
+    },
+    {
+      "id": "askCrossing",
+      "examples": [
+        "Can you take me across?",
+        "I'd like to catch a ferry",
+        "Could you give me a ride across the water?",
+        "Can I board your boat now?"
+      ],
+      "patterns": ["^(?:please )?(?:ferry me|take me across)(?: please)?$"]
+    }
+  ],
+  "reject": [
+    "I missed the ferry last week",
+    "I can't take the ferry",
+    "How much is a ferry ticket?",
+    "The boat needs repairs"
+  ],
+  "similarity": { "minScore": 0.58, "minMargin": 0.12 },
+  "slots": { "hour": "number" },
+  "grammar": {
+    "ferry.time": ["{{hour}}:00"],
+    "ferry.schedule": [
+      "Last crossing leaves at [[ferry.time]], bell permitting.",
+      "If the bell sounds, be here by [[ferry.time]]."
+    ],
+    "ferry.held": [
+      "Not until the tide bell is back in service.",
+      "No crossing until Mara gets the bell ringing again."
+    ],
+    "ferry.open": [
+      "Aye, the bell’s back. Next crossing at [[ferry.time]].",
+      "We’re taking passengers again. Be on the pier by [[ferry.time]]."
+    ],
+    "ferry.storm": ["Not on this water. The wind has the final word tonight."]
+  },
+  "reactions": [
+    {
+      "intent": "askSchedule",
+      "node": "ferry.schedule",
+      "values": { "hour": { "from": "world.departureHour", "fallback": 21 } }
+    },
+    {
+      "intent": "askCrossing",
+      "node": "ferry.storm",
+      "when": { "path": "world.windKnots", "gte": 25 }
+    },
+    {
+      "intent": "askCrossing",
+      "node": "ferry.open",
+      "when": { "path": "world.bellReady", "eq": true },
+      "values": { "hour": { "from": "world.departureHour", "fallback": 21 } }
+    },
+    { "intent": "askCrossing", "node": "ferry.held" }
+  ]
+}

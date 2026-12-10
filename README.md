@@ -80,7 +80,56 @@ const { text, token, events } = keeper.talk('Yes, please', player)
 | `npc.snapshot()` / `.restore(save)`                          | Store position, inventory counts, beliefs, and conversations as JSON-compatible data. Restore onto an NPC built with the same configuration. Save player inventory and world flags in your game separately. |
 | `classify(text, options?)` / `compileGrammar(rules, slots?)` | Run the intent parser or authored grammar independently of an NPC.                                                                                                                                          |
 
-### Author new behavior
+### Author dialogue in JSON
+
+A **dialogue pack** groups input examples, rules, response variations, and game-state conditions in one file. Use the same `NPC` API; the pack compiler turns JSON into normal `rules`, `fallbackRules`, `grammar`, `slots`, and `reactions` options.
+
+```js
+import { NPC, compileDialoguePack } from 'talkstate'
+import pack from './my-dialogue.json' with { type: 'json' }
+
+const ferryman = new NPC({ name: 'Ivo', role: 'ferryman', ...compileDialoguePack(pack) })
+ferryman.talk('Can you take me across?', { world: { bellReady: false } })
+```
+
+```json
+{
+  "version": 1,
+  "intents": [
+    {
+      "id": "askCrossing",
+      "examples": ["Can you take me across?", "Could you give me a ride across the water?"],
+      "patterns": ["^ferry me(?: please)?$"]
+    }
+  ],
+  "similarity": {},
+  "slots": { "hour": "number" },
+  "grammar": {
+    "ferry.open": ["Aye. Next boat at {{hour}}:00.", "Be on the pier by {{hour}}:00."],
+    "ferry.held": ["Not until the tide bell is fixed."]
+  },
+  "reactions": [
+    {
+      "intent": "askCrossing",
+      "when": { "path": "world.bellReady", "eq": true },
+      "node": "ferry.open",
+      "values": { "hour": { "from": "world.departureHour", "fallback": 21 } }
+    },
+    { "intent": "askCrossing", "node": "ferry.held" }
+  ]
+}
+```
+
+- **Matching order:** normalized exact examples, then the first matching pattern, then the built-in classifier, then optional similarity. Regex strings use JavaScript syntax on normalized text (lowercase, punctuation removed); write JSON backslashes as `\\`. Load packs and patterns from trusted authors only.
+- **Similarity** is off unless you include `"similarity": {}`. The matcher compares word unigrams and bigrams with labeled examples; it requires at least two matching content words and can abstain. Tune `minScore` (default `0.58`) and `minMargin` (default `0.12`), and add nearby phrases that should not match under `reject`. Scores are similarity measures, not calibrated probabilities. Built-in matches and active conversation stages take priority over this matcher.
+- **State gates** check a dotted path rooted at `world`, `memory`, `profile`, or `token`. Use strict `eq`, numeric `gte`/`lte`, or combine conditions with `all`, `any`, and `not`. Reactions are checked in order; put the unconditional fallback last. Bind slots to literals or use `{ "from": "world.someValue", "fallback": ... }` for dynamic values. A missing or wrongly typed value without a fallback fails instead of producing a broken line.
+- **Variations** follow the same grammar as the rest of the SDK: `[[node]]` reuses a grammar node; `{{slot}}` fills a declared value. List alternate lines in the same node to rotate them per player.
+
+The full [ferry pack](src/dialogue/ferryman.json) is used by Ivo in the demo. Try asking for a crossing before and after you close the case. In a repository checkout run `bun run dialogue:check`, or run `npm run dialogue:check -- path/to/pack.json path/to/cases.json`. Each [case](test/ferryman.cases.json) runs on a fresh NPC and checks `expect.intent`, `expect.node`, and/or `expect.textIncludes`. Keep paraphrases you want to measure out of the examples, and include off-topic phrases you expect to fall through.
+
+There’s no model download or training service. Start with a few game-specific examples and human-authored responses. If you use an external dataset or a model offline to suggest paraphrases, review the labels and licensing and import only the approved text examples; the game doesn’t need the source dataset or the model.
+
+### Author new behavior in JavaScript
 
 - **Topics and inventory aliases** tell the classifier which visible terms map to stable IDs. Built-ins handle common English greetings, requests, follow-ups, and more. Custom `rules` run before the built-ins and can return a new intent or `null` to fall through.
 - **Grammar** entries are arrays of authored alternatives. `[[node]]` expands another grammar node; `{{slot}}` fills a declared `string`, `number`, or `boolean`. Unresolved references and cycles are rejected. Variations rotate per player. Existing nodes can be overridden with character-specific lines.

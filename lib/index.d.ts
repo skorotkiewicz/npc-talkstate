@@ -67,6 +67,7 @@ export function classify(
     topics?: readonly Named[]
     items?: readonly Named[]
     rules?: readonly Rule[]
+    fallbackRules?: readonly Rule[]
     pending?: Pending
     lastTopic?: string | null
   }
@@ -102,8 +103,29 @@ export interface NPCOptions extends Partial<Omit<Profile, 'spawn'>> {
   grammar?: Grammar
   slots?: Record<string, SlotType>
   rules?: readonly Rule[]
+  fallbackRules?: readonly Rule[]
   reactions?: readonly Reaction[]
 }
+export type Condition =
+  | { path: string; eq: string | number | boolean | null }
+  | { path: string; gte: number }
+  | { path: string; lte: number }
+  | { all: readonly Condition[] }
+  | { any: readonly Condition[] }
+  | { not: Condition }
+export type SlotBinding = string | number | boolean | { from: string; fallback?: string | number | boolean }
+export interface DialoguePack {
+  version: 1
+  intents?: readonly { id: string; examples?: readonly string[]; patterns?: readonly string[] }[]
+  reject?: readonly string[]
+  similarity?: { minScore?: number; minMargin?: number }
+  grammar?: Grammar
+  slots?: Record<string, SlotType>
+  reactions?: readonly { intent: string; node: string; when?: Condition; values?: Record<string, SlotBinding> }[]
+}
+export function compileDialoguePack(
+  pack: DialoguePack
+): Required<Pick<NPCOptions, 'grammar' | 'slots' | 'rules' | 'fallbackRules' | 'reactions'>>
 export interface ItemTransferred {
   type: 'itemTransferred'
   npcId: string

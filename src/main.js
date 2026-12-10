@@ -171,7 +171,12 @@ function send(text) {
   field.value = ''
   const turn = world[active].talk(text, {
     playerId,
-    world: { hasLantern: bag.has('lantern'), hasAllClues: clues.size === witnesses.length },
+    world: {
+      hasLantern: bag.has('lantern'),
+      hasAllClues: clues.size === witnesses.length,
+      bellReady: solved,
+      departureHour: 21,
+    },
   })
   const entries = [
     { type: 'player', text },
@@ -206,7 +211,7 @@ function openModal(mode) {
     guide: `<p>Talkstate is an npm-ready JavaScript library with TypeScript types and no runtime dependencies. The NPCs in this playground use the same public API.</p>
       <h3>Install</h3><pre><code>npm install talkstate</code></pre>
       <div class="code-title"><h3>Create a character</h3><button class="button quiet" data-action="copy">${icon('copy')} Copy code</button></div><pre><code>${esc(example)}</code></pre>
-      <p>Extend the classifier with your own rules, write variations in the grammar, and gate reactions on what’s happening in your game. See the repository’s README for all options.</p>`,
+      <p>Use <code>compileDialoguePack</code> to add intent examples, authored variations, and game-state rules from JSON. Ivo’s ferry dialogue uses a pack. See the repository’s README for the format and checker.</p>`,
     journal: `<p class="modal-eyebrow">${solved ? 'CASE CLOSED' : 'ACTIVE CASE'} · ${clues.size} / ${witnesses.length} CLUES</p><h3>The Missing Bell Key</h3><p>${solved ? 'You told Mara where Nell put the key.' : 'Ask each character about the bell key. You’ll need a light to follow Nell’s clue, then you can report back to Mara.'}</p>
       <ul class="journal">${witnesses.map(({ id, name }) => `<li>${icon(clues.has(id) ? 'check' : 'info')}<div><strong>${esc(name)}</strong><p>${clues.has(id) ? esc(clues.get(id)) : 'No clue recorded yet.'}</p></div></li>`).join('')}</ul>
       <h3>${icon('bag')} Your gear</h3><p>${bag.size ? [...bag.values()].map(({ label, quantity }) => `${esc(label)} ×${quantity}`).join(', ') : 'You aren’t carrying anything yet.'}</p>`,

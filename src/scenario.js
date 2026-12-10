@@ -1,4 +1,7 @@
-import { NPC } from 'talkstate'
+import { NPC, compileDialoguePack } from 'talkstate'
+import ferry from './dialogue/ferryman.json' with { type: 'json' }
+
+const ferryPack = compileDialoguePack(ferry)
 
 const topics = [
   {
@@ -78,6 +81,7 @@ export const witnesses = [
     ],
   },
   {
+    ...ferryPack,
     id: 'ivo',
     name: 'Ivo Reed',
     role: 'Ferryman',
@@ -88,7 +92,7 @@ export const witnesses = [
     color: 'teal',
     temperament: 'Blunt and guarded',
     opening: 'Last ferry’s tied up. If Mara sent you, get on with it before the water rises.',
-    options: ['What do you know about the bell key?', 'Where were you last night?', 'What are you carrying?'],
+    options: ['What do you know about the bell key?', 'Where were you last night?', 'Can you take me across?'],
     topics,
     beliefs: [
       belief(
@@ -105,6 +109,7 @@ export const witnesses = [
     ],
     inventory: [{ id: 'rope', label: 'coil of rope', aliases: ['rope'], quantity: 2, giftable: true }],
     grammar: {
+      ...ferryPack.grammar,
       'voice.hello': ['Aye?', 'What is it?'],
       thanks: ['Right, then.'],
       unknownCool: ['Keep it plain. I’m not one for riddles.'],

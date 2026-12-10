@@ -1,6 +1,6 @@
 {
   "name": "talkstate",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Authored, deterministic NPC dialogue and state for games, without models or runtime dependencies.",
   "type": "module",
   "main": "./lib/index.js",
@@ -28,7 +28,8 @@
     "preview": "vite preview",
     "test": "node --test",
     "prepublishOnly": "npm test && npm run build",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "dialogue:check": "node scripts/check-dialogue.js"
   },
   "devDependencies": {
     "prettier": "^3.6.2",

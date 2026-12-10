@@ -1,0 +1,29 @@
+[
+  {
+    "input": "What's your ferry timetable?",
+    "expect": { "intent": "askSchedule", "node": "ferry.schedule", "textIncludes": "21:00" }
+  },
+  {
+    "input": "What time will the ferry leave tonight?",
+    "world": { "departureHour": 22 },
+    "expect": { "intent": "askSchedule", "node": "ferry.schedule", "textIncludes": "22:00" }
+  },
+  {
+    "input": "Can you take me across?",
+    "world": { "bellReady": false },
+    "expect": { "intent": "askCrossing", "node": "ferry.held" }
+  },
+  {
+    "input": "Could you give us a ride across the water?",
+    "world": { "bellReady": true },
+    "expect": { "intent": "askCrossing", "node": "ferry.open" }
+  },
+  {
+    "input": "Can I board your boat now?",
+    "world": { "bellReady": true, "windKnots": 28 },
+    "expect": { "intent": "askCrossing", "node": "ferry.storm" }
+  },
+  { "input": "How much is my ferry ticket?", "expect": { "intent": "unknown" } },
+  { "input": "I own a boat", "expect": { "intent": "unknown" } },
+  { "input": "Hello there", "expect": { "intent": "greet" } }
+]
