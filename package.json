@@ -6,11 +6,22 @@
   "main": "./lib/index.js",
   "types": "./lib/index.d.ts",
   "exports": {
-    ".": { "types": "./lib/index.d.ts", "default": "./lib/index.js" }
+    ".": {
+      "types": "./lib/index.d.ts",
+      "default": "./lib/index.js"
+    }
   },
-  "files": ["lib"],
+  "files": [
+    "lib"
+  ],
   "sideEffects": false,
-  "keywords": ["npc", "dialogue", "game-development", "grammar", "interactive-fiction"],
+  "keywords": [
+    "npc",
+    "dialogue",
+    "game-development",
+    "grammar",
+    "interactive-fiction"
+  ],
   "scripts": {
     "dev": "vite",
     "build": "vite build",
@@ -19,5 +30,9 @@
   },
   "devDependencies": {
     "vite": "^8.4.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/skorotkiewicz/npc-talkstate.git"
   }
 }
