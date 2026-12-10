@@ -1,7 +1,8 @@
 const paths = {
   brand: '<path d="M4 5h16v11h-8l-4 4v-4H4z"/><path d="M8 10h2m4 0h2"/>',
   map: '<path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15m6-12v15"/>',
-  message: '<path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5h-2L5 22v-5a7.5 7.5 0 0 1 4.5-13h3a7.5 7.5 0 0 1 7.5 7.5Z"/><path d="M9 11.5h.02m3.98 0h.02m3.98 0h.02"/>',
+  message:
+    '<path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5h-2L5 22v-5a7.5 7.5 0 0 1 4.5-13h3a7.5 7.5 0 0 1 7.5 7.5Z"/><path d="M9 11.5h.02m3.98 0h.02m3.98 0h.02"/>',
   chat: '<path d="M4 5h16v12h-9l-5 3v-3H4z"/><path d="M8 10h8m-8 3h4"/>',
   book: '<path d="M5 4h13v16H6a2 2 0 0 1 0-4h12M5 4a1 1 0 0 0-1 1v13m4-10h6m-6 4h4"/>',
   code: '<path d="m8 7-5 5 5 5m8-10 5 5-5 5m-2-14-4 18"/>',
@@ -22,4 +23,5 @@ const paths = {
   copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
   signal: '<path d="M5 16v3m5-7v7m5-11v11m5-15v15"/>',
 }
-export const icon = (id, css = '') => `<svg class="icon ${css}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[id]}</svg>`
+export const icon = (id, css = '') =>
+  `<svg class="icon ${css}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[id]}</svg>`

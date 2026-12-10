@@ -5,7 +5,11 @@ import { makeWorld, witnesses } from './scenario.js'
 import { version } from '../package.json'
 
 const app = document.querySelector('#app')
-const esc = value => String(value).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char])
+const esc = value =>
+  String(value).replace(
+    /[&<>"']/g,
+    char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]
+  )
 const faces = Object.fromEntries(witnesses.map(({ id }) => [id, portrait(id)]))
 const example = `import { NPC } from 'talkstate'
 
@@ -29,7 +33,7 @@ app.innerHTML = `
     <a class="brand" href="./" aria-label="Talkstate home"><span class="brand-mark">${icon('brand')}</span><span>Talkstate<span class="brand-dot">.</span></span></a>
     <nav aria-label="Main navigation" class="nav">
       <button class="nav-link is-current" data-action="playground" aria-current="page">${icon('compass')}<span>Playground</span></button>
-      <button class="nav-link" data-open="guide">${icon('book')}<span>SDK Guide</span>${icon('external','nav-external')}</button>
+      <button class="nav-link" data-open="guide">${icon('book')}<span>SDK Guide</span>${icon('external', 'nav-external')}</button>
     </nav>
     <span class="version" title="SDK version"><span class="version-dot"></span> v${esc(version)}</span>
   </div>
@@ -53,7 +57,7 @@ app.innerHTML = `
       </div>
       <div class="map-legend"><span>${icon('pin')} Select a character on the map to talk</span><span class="legend-count"><i></i> ${witnesses.length} CHARACTERS</span></div>
       <div class="case-wrap">
-        <button class="case-button" data-open="journal"><span class="case-icon">${icon('key')}</span><span class="case-copy"><span class="case-eyebrow" id="case-status">ACTIVE CASE</span><strong>The Missing Bell Key</strong><small id="case-summary">The tide bell has gone quiet. Find out who moved its key.</small></span><span class="case-progress" id="case-progress">0 / 3 clues</span>${icon('chevron','case-chevron')}</button>
+        <button class="case-button" data-open="journal"><span class="case-icon">${icon('key')}</span><span class="case-copy"><span class="case-eyebrow" id="case-status">ACTIVE CASE</span><strong>The Missing Bell Key</strong><small id="case-summary">The tide bell has gone quiet. Find out who moved its key.</small></span><span class="case-progress" id="case-progress">0 / 3 clues</span>${icon('chevron', 'case-chevron')}</button>
       </div>
     </section>
     <section class="panel talk" aria-labelledby="talk-heading">
@@ -81,7 +85,9 @@ const playerId = 'traveler'
 const scenes = Object.fromEntries(witnesses.map(w => [w.id, w]))
 const dot = '<span class="status-dot"></span>'
 const face = (id, css = '') => `<span class="face ${scenes[id].color} ${css}"><img src="${faces[id]}" alt=""/></span>`
-const notice = text => { query('#notifier').textContent = text }
+const notice = text => {
+  query('#notifier').textContent = text
+}
 
 function reset() {
   world = makeWorld()
@@ -90,7 +96,10 @@ function reset() {
   clues = new Map()
   bag = new Map()
   solved = false
-  drawHarbor(query('canvas'), witnesses.map(({ id }) => ({ id, position: world[id].position })))
+  drawHarbor(
+    query('canvas'),
+    witnesses.map(({ id }) => ({ id, position: world[id].position }))
+  )
   showNPC(active)
   updateCase()
 }
@@ -98,11 +107,14 @@ function reset() {
 function showNPC(id) {
   active = id
   const witness = scenes[id]
-  query('.map-points').innerHTML = witnesses.map(({ id, name, color, role }) => {
-    const { x, y } = world[id].position
-    return `<button type="button" class="marker ${color} ${id === active ? 'selected' : ''}" style="--x:${x/576*100}%;--y:${y/316*100}%" data-npc="${id}" aria-pressed="${id === active}" aria-label="Talk to ${esc(name)}, ${esc(role)}"><span class="map-name">${dot}${esc(name)}</span><span class="map-ring"></span></button>`
-  }).join('')
-  query('#npc-header').innerHTML = `${face(id)}<div class="npc-name"><h3>${esc(witness.name)}</h3><span>${esc(witness.role)}</span></div><span class="npc-status ${witness.color}">${dot}${esc(witness.status)}</span>`
+  query('.map-points').innerHTML = witnesses
+    .map(({ id, name, color, role }) => {
+      const { x, y } = world[id].position
+      return `<button type="button" class="marker ${color} ${id === active ? 'selected' : ''}" style="--x:${(x / 576) * 100}%;--y:${(y / 316) * 100}%" data-npc="${id}" aria-pressed="${id === active}" aria-label="Talk to ${esc(name)}, ${esc(role)}"><span class="map-name">${dot}${esc(name)}</span><span class="map-ring"></span></button>`
+    })
+    .join('')
+  query('#npc-header').innerHTML =
+    `${face(id)}<div class="npc-name"><h3>${esc(witness.name)}</h3><span>${esc(witness.role)}</span></div><span class="npc-status ${witness.color}">${dot}${esc(witness.status)}</span>`
   field.placeholder = `Say something to ${witness.name.split(' ')[0]}…`
   query('#turns').innerHTML = ''
   showSuggestions()
@@ -117,33 +129,54 @@ function paintMessages(entries) {
       continue
     }
     const npc = type === 'npc'
-    view.insertAdjacentHTML('beforeend', `<article class="turn ${type}">${npc ? face(active,'mini') : `<span class="player-face">${icon('user')}</span>`}<div><p class="speaker">${npc ? esc(scenes[active].name) : 'You'}</p><p class="bubble">${esc(text)}</p></div></article>`)
+    view.insertAdjacentHTML(
+      'beforeend',
+      `<article class="turn ${type}">${npc ? face(active, 'mini') : `<span class="player-face">${icon('user')}</span>`}<div><p class="speaker">${npc ? esc(scenes[active].name) : 'You'}</p><p class="bubble">${esc(text)}</p></div></article>`
+    )
   }
   view.scrollTop = view.scrollHeight
 }
 
 function suggestions() {
   if (world[active].memory(playerId).pending?.kind === 'offer') return ['Yes, please', 'No, thanks']
-  if (active === 'mara' && bag.has('lantern') && clues.size === witnesses.length && !solved) return ['The key is in the lantern loft', 'Tell me about the harbor']
-  if (active === 'mara' && logs.mara.some(turn => turn.token === 'inventory') && !bag.has('lantern')) return ['Can I have the lantern?', 'Ask about the bell key', 'Tell me about the harbor']
+  if (active === 'mara' && bag.has('lantern') && clues.size === witnesses.length && !solved)
+    return ['The key is in the lantern loft', 'Tell me about the harbor']
+  if (active === 'mara' && logs.mara.some(turn => turn.token === 'inventory') && !bag.has('lantern'))
+    return ['Can I have the lantern?', 'Ask about the bell key', 'Tell me about the harbor']
   return scenes[active].options
 }
 
 function showSuggestions() {
-  query('#suggestions').innerHTML = suggestions().map(text => `<button type="button" class="suggestion" data-say="${esc(text)}">${esc(text)} ${icon('chevron')}</button>`).join('')
+  query('#suggestions').innerHTML = suggestions()
+    .map(
+      text =>
+        `<button type="button" class="suggestion" data-say="${esc(text)}">${esc(text)} ${icon('chevron')}</button>`
+    )
+    .join('')
 }
 
 function updateCase() {
   query('#case-progress').textContent = `${clues.size} / ${witnesses.length} clues`
   query('#case-status').textContent = solved ? 'CASE CLOSED' : 'ACTIVE CASE'
-  query('#case-summary').textContent = solved ? 'Mara knows where to find the key.' : 'The tide bell has gone quiet. Find out who moved its key.'
+  query('#case-summary').textContent = solved
+    ? 'Mara knows where to find the key.'
+    : 'The tide bell has gone quiet. Find out who moved its key.'
 }
 
 function send(text) {
-  if (!text.trim()) { field.focus(); return }
+  if (!text.trim()) {
+    field.focus()
+    return
+  }
   field.value = ''
-  const turn = world[active].talk(text, { playerId, world: { hasLantern: bag.has('lantern'), hasAllClues: clues.size === witnesses.length } })
-  const entries = [{ type: 'player', text }, { type: 'npc', text: turn.text, token: turn.token.intent }]
+  const turn = world[active].talk(text, {
+    playerId,
+    world: { hasLantern: bag.has('lantern'), hasAllClues: clues.size === witnesses.length },
+  })
+  const entries = [
+    { type: 'player', text },
+    { type: 'npc', text: turn.text, token: turn.token.intent },
+  ]
   if (turn.belief?.topic === 'bell-key' && !clues.has(active)) {
     clues.set(active, turn.belief.object)
     entries.push({ type: 'system', text: 'New clue added to your journal' })
@@ -180,12 +213,15 @@ function openModal(mode) {
     profile: `<div class="inspector-name">${face(active)}<div><h3>${esc(npc.profile.name)}</h3><p>${esc(npc.profile.role)} · ${esc(scenes[active].temperament)}</p></div></div>
       <dl class="state-grid"><dt>Spawn</dt><dd>${npc.profile.spawn.x}, ${npc.profile.spawn.y}</dd><dt>Position</dt><dd>${npc.position.x}, ${npc.position.y}</dd><dt>Disposition</dt><dd>${npc.profile.disposition}</dd><dt>Turns</dt><dd>${memory.turns}</dd><dt>Last intent</dt><dd>${esc(last)}</dd><dt>Pending</dt><dd>${esc(memory.pending?.kind ?? '—')}</dd></dl>
       <h3>${icon('bag')} Inventory</h3><p>${npc.inventory.map(({ label, quantity }) => `${esc(label)} ×${quantity}`).join(', ') || 'None'}</p>
-      <h3>Beliefs</h3><ul class="journal">${npc.beliefs.map(({ subject, source, certainty }) => `<li>${icon('info')}<div><strong>${esc(subject)}</strong><p>Source: ${esc(source)} · ${Math.round(certainty*100)}% certainty</p></div></li>`).join('')}</ul>`,
+      <h3>Beliefs</h3><ul class="journal">${npc.beliefs.map(({ subject, source, certainty }) => `<li>${icon('info')}<div><strong>${esc(subject)}</strong><p>Source: ${esc(source)} · ${Math.round(certainty * 100)}% certainty</p></div></li>`).join('')}</ul>`,
   }[mode]
   modal.showModal()
 }
 
-query('#composer').addEventListener('submit', event => { event.preventDefault(); send(field.value) })
+query('#composer').addEventListener('submit', event => {
+  event.preventDefault()
+  send(field.value)
+})
 app.addEventListener('click', async event => {
   const target = event.target.closest('button')
   if (!target) return
@@ -199,12 +235,25 @@ app.addEventListener('click', async event => {
   if (npc && matchMedia('(max-width: 830px)').matches) query('.talk').scrollIntoView({ block: 'nearest' })
   if (say) send(say)
   if (open) openModal(open)
-  if (action === 'reset') { field.value = ''; reset(); notice('Scenario reset') }
-  if (action === 'playground') { query('#page-title').scrollIntoView({ block: 'nearest' }); field.focus({ preventScroll: true }) }
+  if (action === 'reset') {
+    field.value = ''
+    reset()
+    notice('Scenario reset')
+  }
+  if (action === 'playground') {
+    query('#page-title').scrollIntoView({ block: 'nearest' })
+    field.focus({ preventScroll: true })
+  }
   if (action === 'copy') {
-    try { await navigator.clipboard.writeText(example); target.textContent = 'Copied!' }
-    catch { target.textContent = 'Copy unavailable' }
+    try {
+      await navigator.clipboard.writeText(example)
+      target.textContent = 'Copied!'
+    } catch {
+      target.textContent = 'Copy unavailable'
+    }
   }
 })
-modal.addEventListener('click', event => { if (event.target === modal) modal.close() })
+modal.addEventListener('click', event => {
+  if (event.target === modal) modal.close()
+})
 reset()

@@ -3,8 +3,14 @@ import { deepEqual, equal, match, notEqual, ok, throws } from 'node:assert/stric
 import { NPC, classify, compileGrammar } from 'talkstate'
 import { makeWorld } from '../src/scenario.js'
 
-const topics = [{ id: 'bell-key', label: 'the bell key', aliases: ['bell', 'clé'] }, { id: 'harbor', label: 'harbor' }]
-const inventory = [{ id: 'lantern', label: 'oil lantern', giftable: true }, { id: 'ledger', label: 'ledger' }]
+const topics = [
+  { id: 'bell-key', label: 'the bell key', aliases: ['bell', 'clé'] },
+  { id: 'harbor', label: 'harbor' },
+]
+const inventory = [
+  { id: 'lantern', label: 'oil lantern', giftable: true },
+  { id: 'ledger', label: 'ledger' },
+]
 const record = { topic: 'bell-key', subject: 'Bell key', predicate: 'location', object: 'It’s in the loft.' }
 const options = { id: 'keeper', name: 'Rynn', role: 'keeper', spawn: { x: 8, y: 3 }, topics, inventory }
 
@@ -21,9 +27,15 @@ test('classifies normalized phrases, preferring longer overlapping aliases', () 
 })
 
 test('expands reusable grammar nodes and validates slots, cycles, and references', () => {
-  const grammar = compileGrammar({ greet: ['[[voice]], {{who}} ({{turn}})!'], voice: ['Hi', 'Hello'] }, { who: 'string', turn: 'number' })
+  const grammar = compileGrammar(
+    { greet: ['[[voice]], {{who}} ({{turn}})!'], voice: ['Hi', 'Hello'] },
+    { who: 'string', turn: 'number' }
+  )
   equal(grammar.render('greet', { who: 'Rynn', turn: 1 }), 'Hi, Rynn (1)!')
-  equal(grammar.render('greet', { who: '[[voice]]', turn: 2 }, () => 1), 'Hello, [[voice]] (2)!')
+  equal(
+    grammar.render('greet', { who: '[[voice]]', turn: 2 }, () => 1),
+    'Hello, [[voice]] (2)!'
+  )
   throws(() => grammar.render('greet', { who: 'Rynn', turn: '1' }), /requires a number/)
   throws(() => compileGrammar({ greet: ['{{who}}'] }), /Undeclared/)
   throws(() => compileGrammar({ a: ['[[b]]'] }), /Unknown grammar/)
@@ -34,7 +46,7 @@ test('beliefs and follow-ups reflect what the NPC knows, not world truth', () =>
   const npc = new NPC(options)
   equal(npc.talk('Where is the bell key?').node, 'noBelief')
   equal(npc.talk('Tell me more', { playerId: 'other' }).node, 'clarify')
-  npc.learn({ ...record, source: 'Dockhand', certainty: .4 })
+  npc.learn({ ...record, source: 'Dockhand', certainty: 0.4 })
   const rumor = npc.talk('Tell me more')
   equal(rumor.node, 'rumor')
   equal(rumor.belief.source, 'Dockhand')
@@ -63,16 +75,28 @@ test('offers items transactionally with independent sessions and shared stock', 
   equal(npc.talk('Yes', { playerId: 'b' }).events.length, 0)
   equal(npc.talk('Can I have the lantern?', { playerId: 'b' }).node, 'offer')
   const result = npc.talk('Yes, please', { playerId: 'a' })
-  deepEqual(result.events, [{ type: 'itemTransferred', npcId: 'keeper', playerId: 'a', itemId: 'lantern', label: 'oil lantern', quantity: 1 }])
+  deepEqual(result.events, [
+    { type: 'itemTransferred', npcId: 'keeper', playerId: 'a', itemId: 'lantern', label: 'oil lantern', quantity: 1 },
+  ])
   equal(npc.talk('Yes, please', { playerId: 'b' }).node, 'unavailable')
   equal(npc.inventory[0].quantity, 0)
   equal(npc.talk('Yes', { playerId: 'a' }).events.length, 0)
 })
 
 test('lets authored world conditions select a typed response', () => {
-  const npc = new NPC({ ...options, slots: { hour: 'number' }, grammar: { closed: ['The gate closes at {{hour}}.'] },
+  const npc = new NPC({
+    ...options,
+    slots: { hour: 'number' },
+    grammar: { closed: ['The gate closes at {{hour}}.'] },
     rules: [({ text }) => text === 'gate' && 'gate'],
-    reactions: [{ intent: 'gate', node: 'closed', when: ({ world }) => world.closed === true, values: ({ world }) => ({ hour: world.hour }) }],
+    reactions: [
+      {
+        intent: 'gate',
+        node: 'closed',
+        when: ({ world }) => world.closed === true,
+        values: ({ world }) => ({ hour: world.hour }),
+      },
+    ],
   })
   equal(npc.talk('gate').node, 'unknown')
   equal(npc.talk('gate', { world: { closed: true, hour: 21 } }).text, 'The gate closes at 21.')

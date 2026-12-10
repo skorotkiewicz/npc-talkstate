@@ -34,10 +34,16 @@ const keeper = new NPC({
   disposition: 0.25,
   spawn: { x: 245, y: 145 }, // z is optional; the game defines the units
   topics: [{ id: 'bell-key', label: 'the bell key', aliases: ['missing key', 'bell'] }],
-  beliefs: [{
-    topic: 'bell-key', subject: 'Bell key', predicate: 'location',
-    object: 'I last saw it hanging by the office door.', source: 'self', certainty: 0.95,
-  }],
+  beliefs: [
+    {
+      topic: 'bell-key',
+      subject: 'Bell key',
+      predicate: 'location',
+      object: 'I last saw it hanging by the office door.',
+      source: 'self',
+      certainty: 0.95,
+    },
+  ],
   inventory: [{ id: 'lantern', label: 'oil lantern', quantity: 1, giftable: true }],
   grammar: { 'voice.hello': ['Evening, traveler.', 'Fair tides.'] },
 })
@@ -54,16 +60,16 @@ const { text, token, events } = keeper.talk('Yes, please', player)
 
 ## SDK reference
 
-| API | Use it to… |
-| --- | --- |
-| `new NPC(options?)` | Set up identity, role, location, disposition (`−1` to `1`), spawn/current position, topics, beliefs, inventory, grammar, rules, and reactions. |
-| `npc.talk(text, { playerId?, world? })` | Get a synchronous turn: `text`, semantic `token`, response `node`, `events`, conversation `memory`, and `belief` if one was used. `world` is optional structured-cloneable game context. |
-| `npc.profile`, `.position`, `.inventory`, `.beliefs` | Read copies of the character’s current data. Only explicitly `giftable` items can be transferred by the default dialogue. |
-| `npc.moveTo(position)` / `npc.respawn()` | Store new coordinates or return to spawn. Your game owns rendering, collision, routing, and proximity checks. |
-| `npc.learn(belief)` | Add or replace the NPC’s account for a configured topic. Certainty below `0.8` uses the rumor response. Two NPCs can hold conflicting accounts. |
-| `npc.memory(playerId?)` / `npc.resetConversation(playerId?)` | Read or clear separate player sessions. Inventory and beliefs are shared across sessions for that NPC. |
-| `npc.snapshot()` / `.restore(save)` | Store position, inventory counts, beliefs, and conversations as JSON-compatible data. Restore onto an NPC built with the same configuration. Save player inventory and world flags in your game separately. |
-| `classify(text, options?)` / `compileGrammar(rules, slots?)` | Run the intent parser or authored grammar independently of an NPC. |
+| API                                                          | Use it to…                                                                                                                                                                                                  |
+| ------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `new NPC(options?)`                                          | Set up identity, role, location, disposition (`−1` to `1`), spawn/current position, topics, beliefs, inventory, grammar, rules, and reactions.                                                              |
+| `npc.talk(text, { playerId?, world? })`                      | Get a synchronous turn: `text`, semantic `token`, response `node`, `events`, conversation `memory`, and `belief` if one was used. `world` is optional structured-cloneable game context.                    |
+| `npc.profile`, `.position`, `.inventory`, `.beliefs`         | Read copies of the character’s current data. Only explicitly `giftable` items can be transferred by the default dialogue.                                                                                   |
+| `npc.moveTo(position)` / `npc.respawn()`                     | Store new coordinates or return to spawn. Your game owns rendering, collision, routing, and proximity checks.                                                                                               |
+| `npc.learn(belief)`                                          | Add or replace the NPC’s account for a configured topic. Certainty below `0.8` uses the rumor response. Two NPCs can hold conflicting accounts.                                                             |
+| `npc.memory(playerId?)` / `npc.resetConversation(playerId?)` | Read or clear separate player sessions. Inventory and beliefs are shared across sessions for that NPC.                                                                                                      |
+| `npc.snapshot()` / `.restore(save)`                          | Store position, inventory counts, beliefs, and conversations as JSON-compatible data. Restore onto an NPC built with the same configuration. Save player inventory and world flags in your game separately. |
+| `classify(text, options?)` / `compileGrammar(rules, slots?)` | Run the intent parser or authored grammar independently of an NPC.                                                                                                                                          |
 
 ### Author new behavior
 
@@ -74,7 +80,7 @@ const { text, token, events } = keeper.talk('Yes, please', player)
 ```js
 const ferryman = new NPC({
   name: 'Ivo',
-  rules: [({ text }) => /\blast ferry\b/.test(text) ? 'askSchedule' : null],
+  rules: [({ text }) => (/\blast ferry\b/.test(text) ? 'askSchedule' : null)],
   slots: { hour: 'number' },
   grammar: {
     ferry: ['[[voice.hello]] Last ferry leaves at {{hour}}:00.'],
@@ -91,4 +97,4 @@ Talkstate recognizes supported phrasing rather than inferring arbitrary meaning.
 
 ## Inspiration
 
-Based on the semantic-token, grammar, typed-slot, and belief-state ideas in [*I Created The PERFECT NPC with NO GenAI*](https://www.youtube.com/watch?v=kqN6N5gQd3c). The demo’s world, dialogue, and artwork are original; the video, captions, and external dialogue datasets are not included in the npm package.
+Based on the semantic-token, grammar, typed-slot, and belief-state ideas in [_I Created The PERFECT NPC with NO GenAI_](https://www.youtube.com/watch?v=kqN6N5gQd3c). The demo’s world, dialogue, and artwork are original; the video, captions, and external dialogue datasets are not included in the npm package.

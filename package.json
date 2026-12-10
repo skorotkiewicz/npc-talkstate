@@ -26,9 +26,12 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "node --test"
+    "test": "node --test",
+    "prepublishOnly": "npm test && npm run build",
+    "format": "prettier --write ."
   },
   "devDependencies": {
+    "prettier": "^3.6.2",
     "vite": "^8.4.0"
   },
   "repository": {
