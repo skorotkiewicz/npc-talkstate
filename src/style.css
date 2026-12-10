@@ -567,8 +567,9 @@ h1 {
   width: 15px;
 }
 .talk {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  min-height: 440px;
 }
 .npc-header {
   display: flex;
@@ -618,12 +619,14 @@ h1 {
   white-space: nowrap;
 }
 .turns {
-  flex: 1;
-  min-height: 220px;
-  height: 0;
-  overflow: auto;
+  /* Keep the transcript out of the side-by-side panels' intrinsic sizing. */
+  contain: size;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
   padding: 15px;
   scrollbar-color: #4b4547 transparent;
+  scrollbar-gutter: stable;
 }
 .turn {
   display: flex;
@@ -1007,7 +1010,8 @@ dialog::backdrop {
     padding: 32px 0 21px;
   }
   .talk {
-    min-height: 490px;
+    height: clamp(460px, 72svh, 490px);
+    min-height: 0;
   }
   .composer input {
     font-size: 16px;
