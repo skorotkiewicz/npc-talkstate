@@ -15,7 +15,13 @@ The Vite demo is separate from the SDK. It requires the Node version supported b
 
 ## Install in another project
 
-The package is ready to pack, not published to the npm registry. Run `npm pack` in this repository, then install the resulting archive in your project:
+Install from npm:
+
+```sh
+npm install talkstate
+```
+
+To try the SDK from this checkout instead, run `npm pack` here and install the resulting archive in your game project:
 
 ```sh
 npm install /path/to/talkstate-0.1.0.tgz

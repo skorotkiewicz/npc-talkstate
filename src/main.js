@@ -204,7 +204,7 @@ function openModal(mode) {
   query('#modal-title').textContent = titles[mode]
   query('#modal-content').innerHTML = {
     guide: `<p>Talkstate is an npm-ready JavaScript library with TypeScript types and no runtime dependencies. The NPCs in this playground use the same public API.</p>
-      <h3>Install from this repo</h3><p>Run <code>npm pack</code> here, then install the archive in your game project:</p><pre><code>npm install ./talkstate-${esc(version)}.tgz</code></pre>
+      <h3>Install</h3><pre><code>npm install talkstate</code></pre>
       <div class="code-title"><h3>Create a character</h3><button class="button quiet" data-action="copy">${icon('copy')} Copy code</button></div><pre><code>${esc(example)}</code></pre>
       <p>Extend the classifier with your own rules, write variations in the grammar, and gate reactions on what’s happening in your game. See the repository’s README for all options.</p>`,
     journal: `<p class="modal-eyebrow">${solved ? 'CASE CLOSED' : 'ACTIVE CASE'} · ${clues.size} / ${witnesses.length} CLUES</p><h3>The Missing Bell Key</h3><p>${solved ? 'You told Mara where Nell put the key.' : 'Ask each character about the bell key. You’ll need a light to follow Nell’s clue, then you can report back to Mara.'}</p>
