@@ -1,0 +1,41 @@
+{
+  "character": "Tess, an unflappable innkeeper who speaks plainly and keeps a room for late travelers.",
+  "similarity": {},
+  "labelMap": { "lodging": "askRoom", "food": "askMeal", "out_of_scope": "__reject__" },
+  "slots": { "rooms": "number" },
+  "grammar": { "room.welcome": ["You’re welcome under my roof.", "Step out of the rain."] },
+  "intents": [
+    {
+      "id": "askRoom",
+      "description": "The player asks about booking a guest room or finding a place to sleep at this inn.",
+      "examples": ["Do you have any rooms?", "I'd like a room for the night"],
+      "patterns": ["\\b(?:book|rent) (?:a |the )?room\\b"],
+      "responses": [
+        {
+          "id": "open",
+          "when": { "path": "world.roomsLeft", "gte": 1 },
+          "values": { "rooms": { "from": "world.roomsLeft" } },
+          "lines": [
+            "[[room.welcome]] Rooms still free: {{rooms}}.",
+            "Let me check the board. Rooms left tonight: {{rooms}}."
+          ]
+        },
+        { "id": "full", "lines": ["Not a bed to spare tonight, I’m afraid."] }
+      ]
+    },
+    {
+      "id": "askMeal",
+      "description": "The player asks to order food or whether the inn is serving meals.",
+      "examples": ["Are you still serving dinner?", "Can I get something to eat?"],
+      "responses": [
+        {
+          "id": "open",
+          "when": { "path": "world.kitchenOpen", "eq": true },
+          "lines": ["There’s stew on the stove if you’re hungry.", "One bowl of stew coming up."]
+        },
+        { "id": "closed", "lines": ["Kitchen’s shut. Come back in the morning."] }
+      ]
+    }
+  ],
+  "reject": ["Who owns the inn?", "I cooked dinner at home"]
+}

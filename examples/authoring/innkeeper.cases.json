@@ -1,0 +1,19 @@
+[
+  {
+    "input": "Can I book a room tonight?",
+    "world": { "roomsLeft": 2 },
+    "expect": { "intent": "askRoom", "node": "askRoom.open", "textIncludes": "2" }
+  },
+  {
+    "input": "Could I get a bed for tonight?",
+    "world": { "roomsLeft": 0 },
+    "expect": { "intent": "askRoom", "node": "askRoom.full" }
+  },
+  {
+    "input": "Can I order supper?",
+    "world": { "kitchenOpen": true },
+    "expect": { "intent": "askMeal", "node": "askMeal.open" }
+  },
+  { "input": "Are you still serving dinner?", "expect": { "intent": "askMeal", "node": "askMeal.closed" } },
+  { "input": "Can you fix my shoes?", "expect": { "intent": "unknown" } }
+]

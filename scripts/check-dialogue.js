@@ -1,9 +1,22 @@
+import { readFileSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import { NPC, compileDialoguePack } from 'talkstate'
 
 const files = process.argv.slice(2)
-const load = async file => JSON.parse(await readFile(file, 'utf8'))
+const load = async file => JSON.parse(file === '-' ? readFileSync(0, 'utf8') : await readFile(file, 'utf8'))
 try {
+  if (files[0] === '--validate-only' && files.length === 2) {
+    new NPC(compileDialoguePack(await load(files[1])))
+    console.log('Valid Talkstate dialogue pack')
+  } else {
+    await checkCases()
+  }
+} catch (error) {
+  console.error(error.message)
+  process.exitCode = 1
+}
+
+async function checkCases() {
   if (files.length !== 0 && files.length !== 2)
     throw new Error('Usage: npm run dialogue:check -- <pack.json> <cases.json>')
   const [packFile, casesFile] = files.length ? files : ['src/dialogue/ferryman.json', 'test/ferryman.cases.json']
@@ -33,7 +46,4 @@ try {
   }
   console.log(`${cases.length - failures}/${cases.length} dialogue cases passed`)
   if (failures) process.exitCode = 1
-} catch (error) {
-  console.error(error.message)
-  process.exitCode = 1
 }

@@ -26,3 +26,6 @@ resources
 
 # npm archives
 *.tgz
+
+# Python authoring tools
+__pycache__/

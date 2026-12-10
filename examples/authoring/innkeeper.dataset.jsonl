@@ -1,0 +1,6 @@
+{"text":"Could I get a bed for tonight?","intent":"lodging"}
+{"text":"Can I order supper?","intent":"food"}
+{"text":"What's the name of the village?","intent":"out_of_scope"}
+{"text":"Is there a spare bed upstairs?"}
+{"text":"Can you bring me a hot meal?"}
+{"text":"Can you tell me tomorrow's weather?"}

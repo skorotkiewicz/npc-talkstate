@@ -29,7 +29,8 @@
     "test": "node --test",
     "prepublishOnly": "npm test && npm run build",
     "format": "prettier --write .",
-    "dialogue:check": "node scripts/check-dialogue.js"
+    "dialogue:check": "node scripts/check-dialogue.js",
+    "dialogue:generate": "python3 scripts/generate-dialogue.py"
   },
   "devDependencies": {
     "prettier": "^3.6.2",

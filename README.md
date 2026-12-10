@@ -129,6 +129,44 @@ The full [ferry pack](src/dialogue/ferryman.json) is used by Ivo in the demo. Tr
 
 There’s no model download or training service. Start with a few game-specific examples and human-authored responses. If you use an external dataset or a model offline to suggest paraphrases, review the labels and licensing and import only the approved text examples; the game doesn’t need the source dataset or the model.
 
+### Generate a draft pack with Python
+
+The checkout includes [`scripts/generate-dialogue.py`](scripts/generate-dialogue.py). It needs Python 3.9+ and Node for validation, but no Python packages. Give it a [character brief](examples/authoring/innkeeper.brief.json) with intent descriptions, response variants, and state gates. The script assembles the Talkstate pack, merges candidate phrases, and validates the result with the actual SDK before writing it. The game loads only the resulting JSON, not the Python script or any model.
+
+**Local dataset, no API calls:**
+
+```sh
+bun run dialogue:generate examples/authoring/innkeeper.brief.json \
+  --dataset examples/authoring/innkeeper.dataset.jsonl \
+  --cases examples/authoring/innkeeper.cases.json \
+  --output innkeeper.pack.json
+```
+
+Datasets can be CSV, JSON arrays, or JSONL. The default columns are `text` and `intent`; use `--text-field` and `--label-field` for different names. `labelMap` in the brief maps dataset labels (including numeric IDs as strings) onto your intents; map explicit out-of-scope labels to `__reject__`. For Hugging Face, export a compatible slice of a licensed dataset to JSONL or CSV first. Review any imported text and labels before shipping. Unlabeled rows are skipped in local mode.
+
+**Use Laya to label examples:**
+
+```sh
+bun run dialogue:generate examples/authoring/innkeeper.brief.json \
+  --dataset examples/authoring/innkeeper.dataset.jsonl \
+  --backend laya --url "$LAYA_URL" \
+  --output innkeeper.laya.pack.json --report innkeeper.laya.review.json
+```
+
+Set `LAYA_URL` to your server base URL or `/v1/decisions` endpoint. The script uses a `choice` question per unlabeled phrase. Laya chooses from your intent descriptions plus an out-of-scope option. The script skips low-confidence and close calls; the defaults are `--min-confidence 0.85` and `--min-margin 0.15`. Laya does not write replies or invent gates. `LAYA_API_KEY` is optional if your server requires it.
+
+**Use an OpenAI-compatible model to suggest new phrases and optional reply variants:**
+
+```sh
+bun run dialogue:generate examples/authoring/innkeeper.brief.json \
+  --backend openai --url "$CHAT_API_URL" --model "$CHAT_MODEL" \
+  --draft-lines --output innkeeper.draft.pack.json --report innkeeper.draft.review.json
+```
+
+`CHAT_API_URL` can be a base URL or a `/v1/chat/completions` endpoint; set `OPENAI_API_KEY` if authentication is needed. A local OpenAI-compatible model works too. Without `--draft-lines`, it only suggests player phrases. Drafted response variants must preserve their authored slot and node references; they can still be wrong about tone or facts, so review them. Neither API can change your gates or slot bindings. Laya receives the unlabeled text you choose to import; the chat backend receives authored intent descriptions and examples, plus reply templates if you opt in to line drafting. Send only data you’re comfortable sharing with that endpoint.
+
+Use `--report` to review additions and skips, and `--cases` to catch regressions before writing. Without `--output`, the script prints pack JSON to stdout. Existing output files are left untouched unless you pass `--force`.
+
 ### Author new behavior in JavaScript
 
 - **Topics and inventory aliases** tell the classifier which visible terms map to stable IDs. Built-ins handle common English greetings, requests, follow-ups, and more. Custom `rules` run before the built-ins and can return a new intent or `null` to fall through.
